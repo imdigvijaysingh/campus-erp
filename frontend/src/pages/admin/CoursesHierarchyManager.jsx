@@ -1555,19 +1555,31 @@ const CoursesHierarchyManager = () => {
       )}
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden my-8">
-            <div className="p-5 border-b flex justify-between items-center bg-gray-50">
-              <h2 className="text-xl font-bold">Add New Class / Batch</h2>
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/60 backdrop-blur-xs overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden animate-[modalSlideUp_0.25s_ease]">
+            {/* Modal Header (Fixed/Sticky at top) */}
+            <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/90 shrink-0">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <i className="fas fa-layer-group text-purple-600 text-sm"></i>
+                  <span>Add New Class / Batch</span>
+                </h2>
+                <p className="text-[11px] text-gray-500 mt-0.5">Configure department, degree program, multi-branches, duration, and session</p>
+              </div>
               <button
+                type="button"
                 onClick={handleCloseModal}
-                className="text-gray-400 hover:text-gray-600"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 transition-colors cursor-pointer"
+                title="Close modal"
               >
-                <i className="fas fa-times text-lg"></i>
+                <i className="fas fa-times text-base"></i>
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            {/* Modal Body with Scrollable Form Fields & Sticky Footer */}
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Department */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">
@@ -1890,27 +1902,30 @@ const CoursesHierarchyManager = () => {
                 </div>
               </div>
 
-              {/* Note on per-student semester and section */}
-              <div className="mt-5 p-3.5 bg-purple-50 border border-purple-200 rounded-lg flex items-start gap-3">
-                <i className="fas fa-info-circle text-[#8B5CF6] text-lg mt-0.5"></i>
-                <div className="text-xs text-purple-900 leading-relaxed">
-                  <span className="font-semibold">Semester & Section Control:</span> Semesters and sections are managed on an individual student level and can be promoted batch-wise by Session admin in the <strong>Students Manager</strong>.
+                {/* Note on per-student semester and section */}
+                <div className="p-3 bg-purple-50/70 border border-purple-200 rounded-xl flex items-start gap-2.5">
+                  <i className="fas fa-circle-info text-[#6D4C9C] text-sm mt-0.5 shrink-0"></i>
+                  <div className="text-[11px] text-purple-900 leading-relaxed">
+                    <span className="font-bold">Semester & Section Control:</span> Semesters and sections are managed on an individual student level and can be promoted batch-wise by Session admin in the <strong>Students Manager</strong>.
+                  </div>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-6 border-t mt-6">
+              {/* Modal Footer (Pinned/Sticky at bottom, ALWAYS in Viewport) */}
+              <div className="px-5 py-3.5 sm:px-6 sm:py-3.5 bg-gray-50/90 border-t border-gray-100 flex justify-end items-center gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-xs rounded-xl font-bold hover:bg-gray-100 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[var(--color-primary)] text-white rounded-lg font-medium shadow-md hover:-translate-y-0.5 transition-all"
+                  className="px-5 py-2 bg-[#6D4C9C] hover:bg-[#5b3e85] text-white text-xs rounded-xl font-bold shadow-sm hover:shadow transition cursor-pointer flex items-center gap-1.5"
                 >
-                  Save Class
+                  <i className="fas fa-check text-[11px]"></i>
+                  <span>Save Class</span>
                 </button>
               </div>
             </form>
@@ -1920,22 +1935,25 @@ const CoursesHierarchyManager = () => {
 
       {/* Edit Node Modal */}
       {editNodeData.isOpen && (
-        <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[modalFadeIn_0.2s_ease]">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-[modalSlideUp_0.25s_ease]">
-            <div className="p-5 border-b flex justify-between items-center bg-gray-50">
-              <h2 className="text-xl font-bold capitalize">
+        <div className="fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-hidden animate-[modalFadeIn_0.2s_ease]">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-[modalSlideUp_0.25s_ease]">
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/80 shrink-0">
+              <h2 className="text-lg font-bold capitalize text-gray-900">
                 Edit {editNodeData.level}
               </h2>
               <button
+                type="button"
                 onClick={() =>
                   setEditNodeData({ ...editNodeData, isOpen: false })
                 }
-                className="text-gray-400 hover:text-gray-600"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 transition-colors cursor-pointer"
+                title="Close"
               >
-                <i className="fas fa-times text-lg"></i>
+                <i className="fas fa-times text-base"></i>
               </button>
             </div>
-            <form onSubmit={submitEditNode} className="p-6">
+            <form onSubmit={submitEditNode} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="p-5 overflow-y-auto flex-1 min-h-0">
               <div className="mb-4">
                 <label className="block text-sm font-semibold text-gray-700 mb-1 capitalize">
                   {editNodeData.level} Name
@@ -2057,22 +2075,25 @@ const CoursesHierarchyManager = () => {
                   ></textarea>
                 </div>
               )}
+              </div>
 
-              <div className="flex justify-end gap-3 pt-4">
+              {/* Sticky Footer */}
+              <div className="px-5 py-3.5 bg-gray-50/90 border-t border-gray-100 flex justify-end items-center gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
                     setEditNodeData({ ...editNodeData, isOpen: false })
                   }
-                  className="px-5 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-xs rounded-xl font-bold hover:bg-gray-100 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[var(--color-primary)] text-white rounded-lg font-medium shadow-md hover:-translate-y-0.5 transition-all"
+                  className="px-5 py-2 bg-[#6D4C9C] hover:bg-[#5b3e85] text-white text-xs rounded-xl font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
                 >
-                  Save Changes
+                  <i className="fas fa-check text-[11px]"></i>
+                  <span>Save Changes</span>
                 </button>
               </div>
             </form>
@@ -2081,21 +2102,24 @@ const CoursesHierarchyManager = () => {
       )}
       {/* View Modal */}
       {isViewModalOpen && viewNodeItem && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-[modalFadeIn_0.3s_ease]">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-[modalSlideUp_0.3s_ease]">
-            <div className="p-5 sm:p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-              <h2 className="text-xl font-bold text-gray-900">
-                Manage Class Details
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/60 backdrop-blur-xs overflow-hidden animate-[modalFadeIn_0.3s_ease]">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden animate-[modalSlideUp_0.3s_ease]">
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/80 shrink-0">
+              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <i className="fas fa-layer-group text-purple-600 text-sm"></i>
+                <span>Manage Class Details</span>
               </h2>
               <button
+                type="button"
                 onClick={() => setIsViewModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 transition-colors cursor-pointer"
+                title="Close modal"
               >
-                <i className="fas fa-times text-xl"></i>
+                <i className="fas fa-times text-base"></i>
               </button>
             </div>
 
-            <div className="p-5 sm:p-6 max-h-[70vh] overflow-y-auto">
+            <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0">
               <div className="space-y-4 mb-6">
                 {/* Department Row */}
                 <div className="flex items-center justify-between border-b pb-3">
@@ -2554,8 +2578,10 @@ const CoursesHierarchyManager = () => {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
+            {/* Sticky View Modal Footer */}
+            <div className="px-5 py-3.5 sm:px-6 sm:py-3.5 border-t border-gray-100 bg-gray-50/90 flex justify-between items-center shrink-0">
               <button
+                type="button"
                 onClick={() => {
                   const level = viewNodeItem.sessionName
                     ? "session"
@@ -2566,20 +2592,24 @@ const CoursesHierarchyManager = () => {
                     : "department";
                   handleDeleteNode(level, viewNodeItem.deptId, viewNodeItem.indices);
                 }}
-                className="px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 transition-colors flex items-center gap-2 cursor-pointer border border-red-200/60"
+                className="px-3.5 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100 transition-colors flex items-center gap-1.5 cursor-pointer border border-red-200/60"
               >
-                <i className="fas fa-trash-alt"></i> {viewNodeItem.sessionName ? "Delete Batch" : "Delete Course"}
+                <i className="fas fa-trash-alt text-[11px]"></i>
+                <span>{viewNodeItem.sessionName ? "Delete Batch" : "Delete Course"}</span>
               </button>
-              <div className="flex gap-2">
+              <div className="flex gap-2.5">
                 <button
+                  type="button"
                   onClick={handleAddMoreDetails}
-                  className="px-4 py-2 bg-[var(--color-primary)] text-white rounded font-medium hover:-translate-y-0.5 transition-all shadow-sm"
+                  className="px-4 py-2 bg-[#6D4C9C] hover:bg-[#5b3e85] text-white rounded-xl text-xs font-bold transition shadow-sm hover:shadow flex items-center gap-1.5 cursor-pointer"
                 >
-                  <i className="fas fa-plus mr-1"></i> Add Details
+                  <i className="fas fa-plus text-[11px]"></i>
+                  <span>Add Details</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsViewModalOpen(false)}
-                  className="px-4 py-2 bg-gray-200 text-gray-800 rounded font-medium hover:bg-gray-300 transition-colors"
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-100 transition cursor-pointer"
                 >
                   Close
                 </button>
