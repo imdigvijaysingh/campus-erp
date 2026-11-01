@@ -21,6 +21,13 @@ connectDB(); // Uncomment when MongoDB is running
 
 const app = express();
 
+// Enable CORS first so all responses (including errors & guards) carry appropriate CORS headers
+app.use(cors({
+  origin: true,
+  credentials: true,
+  exposedHeaders: ['X-Trace-Id', 'Retry-After']
+}));
+
 // Distributed Trace ID Tracking & Ingress Header Injection (Phase 0 Workstream 0.1)
 const traceMiddleware = require('./middleware/traceMiddleware');
 app.use(traceMiddleware);
@@ -35,11 +42,6 @@ app.use(enforceQuorumGuard);
 
 // Proactive Memory Cushion & Load-Shedding Circuit Breaker (OOM Armor)
 app.use(memoryCushionGuard);
-
-// Enable CORS with Trace-ID header exposure
-app.use(cors({
-  exposedHeaders: ['X-Trace-Id', 'Retry-After']
-}));
 
 // HTTP request logging (only in development or if explicitly needed)
 if (process.env.NODE_ENV === 'development') {
@@ -89,8 +91,8 @@ app.use((req, res, next) => {
 // Rate limiting (Login)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // Limit each IP to 10 login requests per windowMs
-  message: 'Too many login attempts from this IP, please try again after 15 minutes'
+  max: process.env.NODE_ENV === 'production' ? 30 : 500, // Resilient threshold for client demo & testing
+  message: { success: false, error: 'Too many login attempts from this IP, please try again after 15 minutes' }
 });
 app.use('/api/v1/auth/login', loginLimiter);
 

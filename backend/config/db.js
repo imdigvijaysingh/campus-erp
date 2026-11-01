@@ -2,41 +2,63 @@ const mongoose = require('mongoose');
 
 /**
  * Enterprise Resilient Database Connection
- * Enforces RPO=0 (Zero Data Loss) via majority write concerns,
- * strict query budgets (2000ms maxTimeMS), and connection pooling.
+ * Configured with robust cloud timeouts, connection pooling, and auto-reconnect listeners.
  */
+let isConnecting = false;
+
 const connectDB = async () => {
+  if (mongoose.connection.readyState === 1 || isConnecting) {
+    return mongoose.connection;
+  }
+
+  isConnecting = true;
+  const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/Shyvora_cms';
+
+  // Global query timeout safeguard: enforce 30000ms call budget on queries
+  mongoose.plugin((schema) => {
+    schema.pre(['find', 'findOne', 'findOneAndUpdate', 'countDocuments', 'aggregate'], function() {
+      if (typeof this.maxTimeMS === 'function') {
+        this.maxTimeMS(30000);
+      }
+    });
+  });
+
+  // Reconnection & lifecycle listeners
+  mongoose.connection.on('disconnected', () => {
+    console.warn('[DATABASE] Mongoose connection lost. Attempting auto-reconnect...');
+  });
+
+  mongoose.connection.on('reconnected', () => {
+    console.log('[DATABASE] Mongoose reconnected successfully.');
+  });
+
+  mongoose.connection.on('error', (err) => {
+    console.error('[DATABASE] Mongoose connection error:', err.message);
+  });
+
   try {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/Shyvora_cms';
-
-    // Global query timeout safeguard: enforce 2000ms call budget on all queries
-    mongoose.plugin((schema) => {
-      schema.pre(['find', 'findOne', 'findOneAndUpdate', 'countDocuments', 'aggregate'], function() {
-        if (typeof this.maxTimeMS === 'function') {
-          this.maxTimeMS(2000);
-        }
-      });
-    });
-
     const conn = await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 2000, // 2000ms timeout budget
-      socketTimeoutMS: 2500,
-      maxPoolSize: 50,               // Connection pooling limit
-      minPoolSize: 10,
+      serverSelectionTimeoutMS: 30000, // 30s cloud handshake budget
+      socketTimeoutMS: 45000,          // 45s socket budget
+      maxPoolSize: 50,                // Connection pooling limit
+      minPoolSize: 1,                 // Fast cold start
       retryWrites: true,
-      w: 'majority',                 // Multi-AZ Quorum commit prior to ACK (RPO = 0)
-      journal: true,                 // fsync journal commit (Zero Data Loss)
-      wtimeoutMS: 2500
+      w: 'majority',                  // Multi-AZ quorum commit (Zero Data Loss)
+      journal: true,                  // fsync journal commit
+      wtimeoutMS: 10000
     });
 
+    isConnecting = false;
     console.log('Database connected successfully');
     return conn;
   } catch (error) {
+    isConnecting = false;
     console.error(`Database connection error: ${error.message}`);
-    // In fail-secure posture, log and handle cleanly
-    if (process.env.NODE_ENV === 'production') {
-      process.exit(1);
-    }
+    // Auto-retry connection in 5 seconds
+    setTimeout(() => {
+      console.log('[DATABASE] Retrying MongoDB connection...');
+      connectDB();
+    }, 5000);
   }
 };
 

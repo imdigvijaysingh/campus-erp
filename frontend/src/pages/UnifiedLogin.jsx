@@ -87,11 +87,13 @@ const UnifiedLogin = () => {
         }
       }, 1200);
     } catch (err) {
-      setError(
+      const errorMsg =
         err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Invalid credentials",
-      );
+        err.response?.data?.message ||
+        (!err.response || err.message === "Network Error"
+          ? "Unable to connect to campus server. Please verify backend service."
+          : "Invalid credentials");
+      setError(errorMsg);
       setIsLoading(false);
     }
   };
@@ -224,6 +226,7 @@ const UnifiedLogin = () => {
                 </div>
                 <input
                   type="text"
+                  autoComplete="username"
                   className="block w-full pl-10 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6D4C9C] focus:border-transparent transition-all placeholder:text-gray-400"
                   value={username}
                   onChange={(e) => {
@@ -247,6 +250,7 @@ const UnifiedLogin = () => {
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   className="block w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6D4C9C] focus:border-transparent transition-all placeholder:text-gray-400"
                   value={password}
                   onChange={(e) => {
@@ -324,6 +328,7 @@ const UnifiedLogin = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    setError("");
                     setUsername("superadmin");
                     setPassword("SuperAdmin@123");
                   }}
@@ -336,6 +341,7 @@ const UnifiedLogin = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    setError("");
                     setUsername("instadmin");
                     setPassword("SuperAdmin@123");
                   }}
@@ -348,6 +354,7 @@ const UnifiedLogin = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    setError("");
                     setUsername("student");
                     setPassword("Student@123");
                   }}

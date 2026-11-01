@@ -37,8 +37,15 @@ const enforceQuorumGuard = (req, res, next) => {
     return next();
   }
 
-  // Exempt keepalive / health checks if needed
-  if (req.path.startsWith('/health') || req.path.startsWith('/ping')) {
+  // Exempt authentication, keepalive, and health check endpoints
+  if (
+    req.path.includes('/auth/login') ||
+    req.path.includes('/auth/logout') ||
+    req.path.includes('/auth/me') ||
+    req.path.startsWith('/health') ||
+    req.path.startsWith('/api/v1/health') ||
+    req.path.startsWith('/ping')
+  ) {
     return next();
   }
 
