@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import emailjs from '@emailjs/browser';
+import api from '../../utils/api';
 import Toast from '../../components/common/Toast';
 import shyvoraLogo from '../../assets/images/shyvora_s_logo.png';
 
@@ -17,6 +19,7 @@ const PublicSafetyPortal = () => {
     location: ''
   });
   const [submittedToken, setSubmittedToken] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const currentHost = typeof window !== 'undefined' ? window.location.host : '';
 
   const showToast = (message, type = 'success') => setToast({ message, type });
@@ -29,11 +32,47 @@ const PublicSafetyPortal = () => {
     { name: 'Local Police Emergency (National)', number: '112 / 100', email: 'police@state.gov.in', badge: 'Emergency Police', icon: 'fa-shield', color: 'amber' },
   ];
 
-  const handleSubmitGrievance = (e) => {
+  const handleSubmitGrievance = async (e) => {
     e.preventDefault();
-    const token = 'SHY-WF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-    setSubmittedToken(token);
-    showToast(`Confidential grievance recorded. Reference Token: ${token}`, 'success');
+    try {
+      setIsSubmitting(true);
+      const res = await api.post('/grievances', complaintForm);
+      if (res.data?.success) {
+        const saved = res.data.data;
+        const token = saved.referenceToken;
+        setSubmittedToken(token);
+        showToast(`Confidential grievance saved to database. Reference Token: ${token}`, 'success');
+
+        // Notify Owner / SuperAdmin via EmailJS
+        const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+        const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+        const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+        if (serviceId && templateId && publicKey) {
+          emailjs.send(
+            serviceId,
+            templateId,
+            {
+              to_email: res.data.notifyEmail || 'admin@Shyvora.in',
+              subject: `[Safety Grievance ${token}] ${complaintForm.category}`,
+              from_name: complaintForm.isAnonymous ? 'Anonymous (Identity Protected)' : (complaintForm.complainantName || 'Not Provided'),
+              from_email: complaintForm.isAnonymous ? 'anonymous@protected' : (complaintForm.email || 'Not Provided'),
+              phone: complaintForm.isAnonymous ? 'Protected' : (complaintForm.phone || 'Not Provided'),
+              role: complaintForm.role,
+              category: complaintForm.category,
+              location: complaintForm.location || 'Not Specified',
+              incident_date: complaintForm.incidentDate || 'Not Specified',
+              reference_token: token,
+              message: complaintForm.description
+            },
+            publicKey
+          ).catch((err) => console.warn('EmailJS notification failed:', err?.text || err?.message));
+        }
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to register grievance. Please try again.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

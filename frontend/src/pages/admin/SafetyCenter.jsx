@@ -20,7 +20,7 @@ const SafetyCenter = () => {
   const fetchCases = async () => {
     try {
       setLoadingCases(true);
-      const res = await api.get('/tickets');
+      const res = await api.get('/grievances');
       if (res.data?.data) {
         setCases(res.data.data);
       }
@@ -46,19 +46,30 @@ const SafetyCenter = () => {
   const handleRegisterComplaint = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/tickets', {
-        title: `${complaintForm.category.replace('_', ' ')} Report`,
-        description: complaintForm.description || 'Confidential safety incident filed by student/faculty.',
+      await api.post('/grievances', {
         category: complaintForm.category,
-        priority: 'HIGH',
-        isAnonymous: complaintForm.isAnonymous
+        isAnonymous: complaintForm.isAnonymous,
+        complainantName: complaintForm.complainantName,
+        description: complaintForm.description || 'Confidential safety incident filed by student/faculty.'
       });
       setShowComplaintModal(false);
       setComplaintForm({ category: 'ANTI_RAGGING', isAnonymous: true, complainantName: '', description: '' });
-      showToast('Confidential grievance registered in database. Tracking ticket issued.', 'success');
+      showToast('Confidential grievance registered in database. Tracking token issued.', 'success');
       fetchCases();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to register report', 'error');
+    }
+  };
+
+  const handleUpdateCaseStatus = async (id, status) => {
+    try {
+      const res = await api.put(`/grievances/${id}`, { status });
+      if (res.data?.success) {
+        showToast(`Case status updated to ${status}`);
+        fetchCases();
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update case status', 'error');
     }
   };
 
@@ -247,48 +258,73 @@ const SafetyCenter = () => {
         {activeTab === 'cases' && (
           <div className="overflow-x-auto animate-[fadeIn_0.15s_ease]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 text-gray-400 uppercase font-bold text-[10px] tracking-wider">
-                <tr>
-                  <th className="p-3">Case ID</th>
-                  <th className="p-3">Category</th>
-                  <th className="p-3">Summary</th>
-                  <th className="p-3">Committee</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 text-right">Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 font-medium text-gray-700">
-                {cases.length === 0 ? (
+                <thead className="bg-gray-50 text-gray-400 uppercase font-bold text-[10px] tracking-wider">
                   <tr>
-                    <td colSpan="6" className="p-8 text-center text-gray-400 font-normal">
-                      No safety or grievance complaints registered in database.
-                    </td>
+                    <th className="p-3">Ref Token</th>
+                    <th className="p-3">Category</th>
+                    <th className="p-3">Complainant</th>
+                    <th className="p-3">Details</th>
+                    <th className="p-3">Status</th>
+                    <th className="p-3 text-right">Action / Date</th>
                   </tr>
-                ) : (
-                  cases.map((c) => (
-                    <tr key={c._id || c.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="p-3 font-mono font-bold text-gray-900">{c.ticketNumber || c._id?.slice(-8) || c.id}</td>
-                      <td className="p-3">
-                        <span className="bg-purple-50 text-[#6D4C9C] px-2 py-0.5 rounded text-[11px] font-bold">
-                          {c.category || 'General'}
-                        </span>
-                      </td>
-                      <td className="p-3 text-gray-800 max-w-xs truncate">{c.title || c.headline}</td>
-                      <td className="p-3 text-gray-500">{c.assignedTo || 'Safety Officer'}</td>
-                      <td className="p-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                        }`}>
-                          {c.status || 'OPEN'}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right font-mono text-gray-400">
-                        {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : c.date || '-'}
+                </thead>
+                <tbody className="divide-y divide-gray-100 font-medium text-gray-700">
+                  {cases.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="p-8 text-center text-gray-400 font-normal">
+                        No safety or grievance complaints registered in database.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
+                  ) : (
+                    cases.map((c) => (
+                      <tr key={c._id} className="hover:bg-gray-50 transition-colors">
+                        <td className="p-3 font-mono font-bold text-gray-900">{c.referenceToken || c._id?.slice(-8)}</td>
+                        <td className="p-3">
+                          <span className="bg-purple-50 text-[#6D4C9C] px-2 py-0.5 rounded text-[11px] font-bold">
+                            {c.category || 'General'}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <div className="font-semibold text-gray-800">{c.complainantName || 'Anonymous'}</div>
+                          {!c.isAnonymous && (c.email || c.phone) && (
+                            <div className="text-[10px] text-gray-400">{c.email} {c.phone ? `• ${c.phone}` : ''}</div>
+                          )}
+                        </td>
+                        <td className="p-3 text-gray-700 max-w-xs truncate" title={c.description}>{c.description}</td>
+                        <td className="p-3">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-800' :
+                            c.status === 'IN_REVIEW' ? 'bg-blue-100 text-blue-800' :
+                            'bg-amber-100 text-amber-800'
+                          }`}>
+                            {c.status || 'OPEN'}
+                          </span>
+                        </td>
+                        <td className="p-3 text-right font-mono text-gray-400 whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {c.status === 'OPEN' && (
+                              <button
+                                onClick={() => handleUpdateCaseStatus(c._id, 'IN_REVIEW')}
+                                className="px-2 py-0.5 text-[10px] font-sans font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded"
+                              >
+                                Review
+                              </button>
+                            )}
+                            {(c.status === 'OPEN' || c.status === 'IN_REVIEW') && (
+                              <button
+                                onClick={() => handleUpdateCaseStatus(c._id, 'RESOLVED')}
+                                className="px-2 py-0.5 text-[10px] font-sans font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded"
+                              >
+                                Resolve
+                              </button>
+                            )}
+                            <span>{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-'}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
             </table>
           </div>
         )}

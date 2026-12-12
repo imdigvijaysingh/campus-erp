@@ -132,6 +132,7 @@ app.use('/api/v1/facility', require('./routes/facilityRoutes'));
 app.use('/api/v1/roles', require('./routes/roleRoutes'));
 app.use('/api/v1/audit-logs', require('./routes/auditRoutes'));
 app.use('/api/v1/privacy', require('./routes/privacyRoutes'));
+app.use('/api/v1/grievances', require('./routes/grievanceRoutes'));
 app.use('/api/v1/early-warning', require('./routes/earlyWarningRoutes'));
 
 // Health check / Keep-Alive Ping endpoint for Render, UptimeRobot, and cron monitors
