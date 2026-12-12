@@ -5,7 +5,6 @@ import api from '../../utils/api';
 const SafetyCenter = () => {
   const [activeTab, setActiveTab] = useState('equity');
   const [toast, setToast] = useState(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [showComplaintModal, setShowComplaintModal] = useState(false);
   const [cases, setCases] = useState([]);
   const [loadingCases, setLoadingCases] = useState(false);
@@ -17,11 +16,6 @@ const SafetyCenter = () => {
   });
 
   const showToast = (message, type = 'success') => setToast({ message, type });
-
-  // Dynamic origin that adapts to whatever URL is in the browser URL box
-  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
-  const currentHost = typeof window !== 'undefined' ? window.location.host : '';
-  const publicPortalUrl = `${currentOrigin}/safety`;
 
   const fetchCases = async () => {
     try {
@@ -40,15 +34,6 @@ const SafetyCenter = () => {
   useEffect(() => {
     fetchCases();
   }, []);
-
-  const handleCopyPublicLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(publicPortalUrl);
-      setCopiedLink(true);
-      showToast('Public Safety Portal URL copied to clipboard!');
-      setTimeout(() => setCopiedLink(false), 2500);
-    }
-  };
 
   const emergencyContacts = [
     { name: 'UGC National Anti-Ragging Helpline', number: '1800-180-5522', email: 'helpline@antiragging.in', badge: '24x7 Toll Free' },
@@ -99,45 +84,6 @@ const SafetyCenter = () => {
           <i className="fas fa-bullhorn text-xs"></i>
           <span>File Confidential Report</span>
         </button>
-      </div>
-
-      {/* Dynamic Live Server URL Adapter Banner */}
-      <div className="bg-gradient-to-r from-purple-50 via-white to-purple-50/40 p-4 sm:p-4.5 rounded-2xl border border-purple-100 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-[#6D4C9C] text-white flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
-            <i className="fas fa-globe"></i>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-gray-900">Public Grievance Portal URL</span>
-              <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                Active on Current Host
-              </span>
-            </div>
-            <p className="text-xs text-gray-500 font-mono mt-0.5 break-all">
-              {publicPortalUrl}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-start md:self-auto flex-shrink-0">
-          <button
-            onClick={handleCopyPublicLink}
-            className="px-3 py-1.5 text-xs font-bold text-[#6D4C9C] bg-white hover:bg-purple-50 border border-purple-200 rounded-xl transition-all shadow-2xs flex items-center gap-1.5"
-          >
-            <i className={`fas ${copiedLink ? 'fa-check text-emerald-600' : 'fa-copy'}`}></i>
-            <span>{copiedLink ? 'Copied!' : 'Copy Public Link'}</span>
-          </button>
-          <a
-            href={publicPortalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 text-xs font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition-all shadow-2xs flex items-center gap-1.5"
-          >
-            <i className="fas fa-arrow-up-right-from-square text-[10px] text-gray-400"></i>
-            <span>Open Portal</span>
-          </a>
-        </div>
       </div>
 
       {/* Clean Metric Cards */}

@@ -150,7 +150,6 @@ You can sign in using **either your username OR your email address**:
 
 All public and statutory compliance routes are **fully decoupled from hardcoded localhost**:
 * **Automatic Host Detection:** The application automatically inspects `window.location.origin` (e.g. `https://erp.shyvora.com`, `https://campus.edu:8443`, or any staging host).
-* **One-Click Shareable Links:** Both admin and public compliance portals display a live host banner with a **"Copy Public Link"** utility so administrators can copy the exact live URL for college websites, circulars, syllabi, or admission prospectuses.
 * **Universal Discovery:** Public portals are directly accessible from the login screen footer (`/authentication/index`), student dashboard sidebars, and the quick command palette (`Ctrl + K`).
 * **Dynamic Backend API Resolution:** `frontend/src/utils/api.js` automatically routes API calls to `VITE_API_URL` when provided, or dynamically resolves to `${window.location.origin}/api/v1` on live production servers.
 

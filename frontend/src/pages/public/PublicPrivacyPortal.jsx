@@ -6,7 +6,6 @@ import shyvoraLogo from '../../assets/images/shyvora_s_logo.png';
 
 const PublicPrivacyPortal = () => {
   const [toast, setToast] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState(null);
   const [requestForm, setRequestForm] = useState({
@@ -23,20 +22,9 @@ const PublicPrivacyPortal = () => {
     details: ''
   });
 
-  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
   const currentHost = typeof window !== 'undefined' ? window.location.host : '';
-  const livePortalUrl = `${currentOrigin}/privacy`;
 
   const showToast = (message, type = 'success') => setToast({ message, type });
-
-  const handleCopyLink = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(livePortalUrl);
-      setCopied(true);
-      showToast('Live Privacy Portal URL copied to clipboard!');
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
 
   const handleSubmitRequest = async (e) => {
     e.preventDefault();
@@ -100,39 +88,6 @@ const PublicPrivacyPortal = () => {
 
       {/* Main Container */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-
-        {/* Dynamic Live Server URL Adapter Banner */}
-        <div className="bg-gradient-to-r from-purple-50 via-white to-purple-50/50 p-4 sm:p-5 rounded-2xl border border-purple-100 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#6D4C9C] text-white flex items-center justify-center text-sm flex-shrink-0 shadow-2xs">
-              <i className="fas fa-scale-balanced"></i>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-gray-900">Live Public DPDP Portal URL</span>
-                <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">
-                  Adapts to Live Server
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 font-mono mt-0.5 break-all">
-                {livePortalUrl}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
-              onClick={handleCopyLink}
-              className="px-3.5 py-1.5 text-xs font-bold text-[#6D4C9C] bg-white hover:bg-purple-50 border border-purple-200 rounded-xl transition-all shadow-2xs flex items-center gap-1.5"
-            >
-              <i className={`fas ${copied ? 'fa-check text-emerald-600' : 'fa-copy'}`}></i>
-              <span>{copied ? 'Copied!' : 'Copy Live Link'}</span>
-            </button>
-            <span className="text-[10px] text-gray-400 font-mono bg-white/80 px-2 py-1 rounded-lg border border-gray-100">
-              Host: {currentHost}
-            </span>
-          </div>
-        </div>
 
         {/* Banner Title */}
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100/80 shadow-2xs relative overflow-hidden">
