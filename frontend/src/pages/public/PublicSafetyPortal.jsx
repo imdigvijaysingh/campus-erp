@@ -43,26 +43,57 @@ const PublicSafetyPortal = () => {
         setSubmittedToken(token);
         showToast(`Confidential grievance saved to database. Reference Token: ${token}`, 'success');
 
-        // Notify Owner / SuperAdmin via EmailJS
+        // Notify Owner / SuperAdmin via EmailJS with structured email layout
         const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
         const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
         const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
         if (serviceId && templateId && publicKey) {
+          const senderName = complaintForm.isAnonymous ? 'Anonymous (Identity Protected)' : (complaintForm.complainantName || 'Not Provided');
+          const senderEmail = complaintForm.isAnonymous ? 'Protected' : (complaintForm.email || 'Not Provided');
+          const senderPhone = complaintForm.isAnonymous ? 'Protected' : (complaintForm.phone || 'Not Provided');
+          const submittedAt = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+          const htmlLayout = `
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #ffffff;">
+              <div style="background: #6D4C9C; color: #ffffff; padding: 20px 24px;">
+                <p style="margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; opacity: 0.85;">Shyvora Campus OS • Safety &amp; Welfare</p>
+                <h2 style="margin: 6px 0 0; font-size: 18px;">New Confidential Grievance Registered</h2>
+              </div>
+              <div style="padding: 24px; color: #1f2937; font-size: 14px; line-height: 1.6;">
+                <p style="margin: 0 0 16px;">A new grievance has been submitted and saved to the Admin Safety Center.</p>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px;">
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280; width: 38%;">Reference Token</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; font-weight: 700; color: #6D4C9C;">${token}</td></tr>
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280;">Category</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${complaintForm.category}</td></tr>
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280;">Complainant</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${senderName} (${complaintForm.role})</td></tr>
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280;">Email / Phone</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6;">${senderEmail} • ${senderPhone}</td></tr>
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280;">Incident Date &amp; Location</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6;">${complaintForm.incidentDate || 'Not Specified'} • ${complaintForm.location || 'Not Specified'}</td></tr>
+                  <tr><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #6b7280;">Submitted On</td><td style="padding: 8px 10px; border-bottom: 1px solid #f3f4f6;">${submittedAt}</td></tr>
+                </table>
+                <div style="background: #f9fafb; border-left: 4px solid #6D4C9C; padding: 12px 14px; border-radius: 6px; margin-bottom: 18px;">
+                  <strong style="display: block; font-size: 12px; color: #4b5563; margin-bottom: 4px;">Details of Incident / Request:</strong>
+                  <p style="margin: 0; white-space: pre-wrap;">${complaintForm.description}</p>
+                </div>
+                <p style="margin: 0; font-size: 12px; color: #6b7280;">Log in to the <strong>Admin Dashboard → Safety &amp; Welfare → Case Register</strong> to review and resolve this case.</p>
+              </div>
+            </div>
+          `;
+
           emailjs.send(
             serviceId,
             templateId,
             {
               to_email: res.data.notifyEmail || 'admin@Shyvora.in',
               subject: `[Safety Grievance ${token}] ${complaintForm.category}`,
-              from_name: complaintForm.isAnonymous ? 'Anonymous (Identity Protected)' : (complaintForm.complainantName || 'Not Provided'),
-              from_email: complaintForm.isAnonymous ? 'anonymous@protected' : (complaintForm.email || 'Not Provided'),
-              phone: complaintForm.isAnonymous ? 'Protected' : (complaintForm.phone || 'Not Provided'),
+              from_name: senderName,
+              from_email: senderEmail,
+              phone: senderPhone,
               role: complaintForm.role,
               category: complaintForm.category,
               location: complaintForm.location || 'Not Specified',
               incident_date: complaintForm.incidentDate || 'Not Specified',
               reference_token: token,
-              message: complaintForm.description
+              message: `Ref: ${token}\nCategory: ${complaintForm.category}\nFrom: ${senderName} (${complaintForm.role})\nEmail: ${senderEmail} | Phone: ${senderPhone}\nLocation: ${complaintForm.location || 'N/A'} | Date: ${complaintForm.incidentDate || 'N/A'}\n\nDetails:\n${complaintForm.description}`,
+              message_html: htmlLayout
             },
             publicKey
           ).catch((err) => console.warn('EmailJS notification failed:', err?.text || err?.message));

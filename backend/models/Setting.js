@@ -20,6 +20,10 @@ const SettingSchema = new mongoose.Schema({
   contactEmail: {
     type: String
   },
+  grievanceNotificationEmail: {
+    type: String,
+    default: ''
+  },
   alumniFormUrl: {
     type: String,
     default: 'https://docs.google.com/forms'

@@ -8,6 +8,9 @@ const SafetyCenter = () => {
   const [showComplaintModal, setShowComplaintModal] = useState(false);
   const [cases, setCases] = useState([]);
   const [loadingCases, setLoadingCases] = useState(false);
+  const [notifyEmail, setNotifyEmail] = useState('');
+  const [savingEmail, setSavingEmail] = useState(false);
+  const [showEmailPreview, setShowEmailPreview] = useState(false);
   const [complaintForm, setComplaintForm] = useState({
     category: 'ANTI_RAGGING',
     isAnonymous: true,
@@ -31,9 +34,37 @@ const SafetyCenter = () => {
     }
   };
 
+  const fetchNotificationEmail = async () => {
+    try {
+      const res = await api.get('/grievances/notification-email');
+      if (res.data?.email) {
+        setNotifyEmail(res.data.email);
+      }
+    } catch (_) {
+      // Ignore if non-admin
+    }
+  };
+
   useEffect(() => {
     fetchCases();
+    fetchNotificationEmail();
   }, []);
+
+  const handleSaveNotifyEmail = async (e) => {
+    e.preventDefault();
+    try {
+      setSavingEmail(true);
+      const res = await api.put('/grievances/notification-email', { email: notifyEmail });
+      if (res.data?.success) {
+        setNotifyEmail(res.data.email);
+        showToast(`Grievance alert email updated to ${res.data.email}`, 'success');
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update notification email', 'error');
+    } finally {
+      setSavingEmail(false);
+    }
+  };
 
   const emergencyContacts = [
     { name: 'UGC National Anti-Ragging Helpline', number: '1800-180-5522', email: 'helpline@antiragging.in', badge: '24x7 Toll Free' },
@@ -256,7 +287,65 @@ const SafetyCenter = () => {
 
         {/* Tab 5: Cases Table */}
         {activeTab === 'cases' && (
-          <div className="overflow-x-auto animate-[fadeIn_0.15s_ease]">
+          <div className="space-y-4 animate-[fadeIn_0.15s_ease]">
+            {/* SuperAdmin / Admin Notification Email Setting */}
+            <form onSubmit={handleSaveNotifyEmail} className="p-4 rounded-2xl bg-purple-50/70 border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#6D4C9C] text-white flex items-center justify-center text-xs shrink-0">
+                  <i className="fas fa-envelope"></i>
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-gray-900">Grievance Alert Receiver Email</div>
+                  <div className="text-[11px] text-gray-500">All new complaints &amp; requests are emailed to this address.</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <input
+                  type="email"
+                  required
+                  value={notifyEmail}
+                  onChange={(e) => setNotifyEmail(e.target.value)}
+                  placeholder="owner@shyvora.in"
+                  className="px-3 py-1.5 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-[#6D4C9C] focus:outline-none min-w-[220px]"
+                />
+                <button
+                  type="submit"
+                  disabled={savingEmail}
+                  className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#6D4C9C] hover:bg-[#5b3e85] rounded-xl transition-colors disabled:opacity-60"
+                >
+                  {savingEmail ? 'Saving...' : 'Save Email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailPreview(!showEmailPreview)}
+                  className="px-3 py-1.5 text-xs font-bold text-[#6D4C9C] bg-white hover:bg-purple-100 border border-purple-200 rounded-xl transition-colors"
+                >
+                  {showEmailPreview ? 'Hide Layout' : 'Preview Layout'}
+                </button>
+              </div>
+            </form>
+
+            {showEmailPreview && (
+              <div className="p-4 rounded-2xl border border-gray-200 bg-gray-50">
+                <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">Email Notification Layout Preview</div>
+                <div className="max-w-xl mx-auto border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+                  <div className="bg-[#6D4C9C] text-white px-5 py-4">
+                    <div className="text-[10px] uppercase tracking-widest opacity-80">Shyvora Campus OS • Safety &amp; Welfare</div>
+                    <div className="text-sm font-bold mt-1">New Confidential Grievance Registered</div>
+                  </div>
+                  <div className="p-5 text-xs text-gray-700 space-y-2">
+                    <div><span className="text-gray-400">To:</span> <strong>{notifyEmail || 'admin@Shyvora.in'}</strong></div>
+                    <div><span className="text-gray-400">Reference Token:</span> <strong className="text-[#6D4C9C]">SHY-WF-XXXXXX</strong></div>
+                    <div><span className="text-gray-400">Complainant:</span> Name, Role, Email &amp; Phone (or Anonymous)</div>
+                    <div className="p-3 bg-gray-50 border-l-4 border-[#6D4C9C] rounded text-gray-600">
+                      Incident date, campus location, and full description of the complaint or request.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-400 uppercase font-bold text-[10px] tracking-wider">
                   <tr>
@@ -326,6 +415,7 @@ const SafetyCenter = () => {
                   )}
                 </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
